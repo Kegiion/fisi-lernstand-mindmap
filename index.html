@@ -133,6 +133,11 @@ header{
 .chip.pop .led{animation:pop .35s ease}
 @keyframes pop{50%{transform:scale(1.7)}}
 .chip.dim{opacity:.18}
+.card{transition:opacity .25s, filter .25s}
+.card.catoff{opacity:.13; filter:grayscale(1)}
+.branch .node{transition:opacity .25s, filter .25s}
+.branch.catoff .node{opacity:.2; filter:grayscale(1)}
+#wires path,#wires circle{transition:opacity .25s}
 .chip.hit{outline:2px solid var(--ink); outline-offset:1px}
 
 /* Einblend-Animation */
@@ -172,6 +177,7 @@ header{
   #map{transform:none !important; zoom:var(--print-zoom,.62); padding:30px 20px}
   .branch{animation:none}
   .chip.dim{opacity:1}
+  .card.catoff,.branch.catoff{display:none}
   *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
   #printlist{display:block; break-before:page; columns:3; column-gap:28px; padding-top:6px}
   #printlist h2{column-span:all; font-family:var(--display); margin:0 0 6px}
@@ -190,6 +196,13 @@ header{
     <div class="nums" id="totnums"></div>
   </div>
   <div class="tools">
+    <div class="seg" id="cat" role="group" aria-label="Bereich">
+      <button data-c="all" aria-pressed="true">Alles</button>
+      <button data-c="it" title="Lernfelder (IT)">IT</button>
+      <button data-c="wk" title="Wirtschaftskompetenz">WK</button>
+      <button data-c="bwl" title="Betriebswirtschaft">BWL</button>
+      <button data-c="ab" title="Gemeinschaftskunde & Deutsch">Allgemein</button>
+    </div>
     <div class="seg" id="focus" role="group" aria-label="Fokus">
       <button data-f="all" aria-pressed="true">Alle</button>
       <button data-f="r">Rot</button>
@@ -250,12 +263,12 @@ header{
    Stoffverteilungsplan und BWL-Themenübersicht AP1.
    ext:true = nicht im Moodle vorhanden, aus dem KMK-Rahmenlehrplan ergänzt. */
 const DATA = [
- {id:"LF1", lj:1, title:"Das Unternehmen und die eigene Rolle im Betrieb beschreiben", src:"BWL", topics:[
+ {id:"LF1", lj:1, cat:"bwl", title:"Das Unternehmen und die eigene Rolle im Betrieb beschreiben", src:"BWL", topics:[
   {t:"Unternehmen & Markt", ap:"AP1", items:["Zielsystem eines Unternehmens","Marktstruktur · Angebot & Nachfrage","Marktformen (Polypol, Oligopol, Monopol)","Börsenpreisbildung","Wertschöpfungskette"]},
   {t:"Organisation & eigene Rolle", ap:"AP1", items:["Organigramm / Aufbauorganisation","Rechtsformen vergleichen","Gewinnverteilung (z. B. GmbH)","Handlungs- & Entscheidungsspielraum","Fort- & Weiterbildung","Präsentation des Ausbildungsbetriebs"]}
  ]},
  {id:"LF2", lj:1, title:"Arbeitsplätze nach Kundenwunsch ausstatten", src:"BWL (+ Rahmenlehrplan)", topics:[
-  {t:"Beschaffung & Angebot", ap:"AP1", items:["Angebotsvergleich quantitativ","Angebotsvergleich qualitativ (Nutzwertanalyse)","Handelskalkulation","Zuschlagskalkulation","Angebot erstellen","Beschaffungsprozess organisieren","Warenannahme durchführen"]},
+  {t:"Beschaffung & Angebot", cat:"bwl", ap:"AP1", items:["Angebotsvergleich quantitativ","Angebotsvergleich qualitativ (Nutzwertanalyse)","Handelskalkulation","Zuschlagskalkulation","Angebot erstellen","Beschaffungsprozess organisieren","Warenannahme durchführen"]},
   {t:"Hardware & Arbeitsplatz", ap:"AP1", ext:true, items:["Hardwarekomponenten (CPU, RAM, Speicher …)","Schnittstellen & Peripherie","Ergonomie am Bildschirmarbeitsplatz","Energieeffizienz & Nachhaltigkeit","Softwarelizenzen"]}
  ]},
  {id:"LF3", lj:1, title:"Clients in Netzwerke einbinden", src:"nicht im Moodle – Rahmenlehrplan", topics:[
@@ -313,11 +326,11 @@ const DATA = [
   {t:"Projektmanagement", ap:"AP2", items:["Projektmerkmale & -phasen","Wasserfallmodell","V-Modell","Scrum","Kanban","Gantt-Diagramm","Geschäftsprozesse mit eEPK"]}
  ]},
  {id:"WiSo", lj:0, label:"WK · BWL", title:"Wirtschaft & Recht", src:"Wirtschaftskompetenz I/II · BWL", topics:[
-  {t:"WK I – Ausbildung & Arbeit", ap:"AP2", items:["Duale Ausbildung","Ausbildungsvertrag (Vorschriften, Konflikte, Ende)","Arbeitsschutz","Arbeitsvertrag (Anbahnung & Inhalte)","Rechte & Pflichten im Arbeitsverhältnis","Kündigung & Kündigungsschutz","Arbeitszeugnis","Betriebsrat & Mitbestimmung","Tarifvertrag & Arbeitskampf","Sozialversicherung & ihre Grenzen","Lohnabrechnung","Einkommensteuer"]},
-  {t:"WK II – Recht & Geld", ap:"AP1/2", items:["Zustandekommen von Rechtsgeschäften","Rechts- & Geschäftsfähigkeit","Nichtige & anfechtbare Rechtsgeschäfte","Rechte & Pflichten beim Kaufvertrag","Eigentum vs. Besitz","Schlechtleistung (Mängel)","Zahlungsverzug","Verjährung","Verbraucherberatung","Fernabsatz & AGB","Girokonto & Zahlungsverkehr","Geldanlage","Verbraucherkredit & Überschuldung"]},
-  {t:"BWL – Kosten & Wirtschaftlichkeit", ap:"AP2", items:["Bilanz, GuV & Kennzahlen","Ressourcen- & Kostenplan","Kalkulation & BAB (Zuschlagssätze)","Fixe / variable Kosten & Break-even-Point","Deckungsbeitrag & Zusatzauftrag","Preis- & Sortimentsgestaltung","Kreditarten","Prozesskostenrechnung"]}
+  {t:"WK I – Ausbildung & Arbeit", cat:"wk", ap:"AP2", items:["Duale Ausbildung","Ausbildungsvertrag (Vorschriften, Konflikte, Ende)","Arbeitsschutz","Arbeitsvertrag (Anbahnung & Inhalte)","Rechte & Pflichten im Arbeitsverhältnis","Kündigung & Kündigungsschutz","Arbeitszeugnis","Betriebsrat & Mitbestimmung","Tarifvertrag & Arbeitskampf","Sozialversicherung & ihre Grenzen","Lohnabrechnung","Einkommensteuer"]},
+  {t:"WK II – Recht & Geld", cat:"wk", ap:"AP1/2", items:["Zustandekommen von Rechtsgeschäften","Rechts- & Geschäftsfähigkeit","Nichtige & anfechtbare Rechtsgeschäfte","Rechte & Pflichten beim Kaufvertrag","Eigentum vs. Besitz","Schlechtleistung (Mängel)","Zahlungsverzug","Verjährung","Verbraucherberatung","Fernabsatz & AGB","Girokonto & Zahlungsverkehr","Geldanlage","Verbraucherkredit & Überschuldung"]},
+  {t:"BWL – Kosten & Wirtschaftlichkeit", cat:"bwl", ap:"AP2", items:["Bilanz, GuV & Kennzahlen","Ressourcen- & Kostenplan","Kalkulation & BAB (Zuschlagssätze)","Fixe / variable Kosten & Break-even-Point","Deckungsbeitrag & Zusatzauftrag","Preis- & Sortimentsgestaltung","Kreditarten","Prozesskostenrechnung"]}
  ]},
- {id:"AB", lj:0, label:"GK · D", title:"Allgemeinbildung", src:"Gemeinschaftskunde · Deutsch", topics:[
+ {id:"AB", lj:0, cat:"ab", label:"GK · D", title:"Allgemeinbildung", src:"Gemeinschaftskunde · Deutsch", topics:[
   {t:"Gemeinschaftskunde", items:["EU – Einigung & Erweiterung","EU-Institutionen & Parlament","Demokratie in der EU","Globalisierung – Chancen & Grenzen","Cyberangriffe als globale Bedrohung","Vereinte Nationen & Blauhelme","NATO-Erweiterung"]},
   {t:"Deutsch", items:["Literarische Texte erschließen","Sachtextanalyse","Schreibaufgaben strukturieren"]}
  ]}
@@ -333,7 +346,7 @@ const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(store)); }cat
 const slug = s => s.toLowerCase().replace(/[^a-z0-9äöüß]+/g,"-").replace(/^-|-$/g,"");
 const all = [];              // {key, text, br, tp, el}
 DATA.forEach(b => b.topics.forEach(t => t.items.forEach(text => {
-  all.push({key:`${b.id}/${slug(t.t)}/${slug(text)}`, text, br:b, tp:t});
+  all.push({key:`${b.id}/${slug(t.t)}/${slug(text)}`, text, br:b, tp:t, cat:t.cat||b.cat||"it"});
 })));
 
 /* ═════════ Aufbau ═════════ */
@@ -357,7 +370,7 @@ DATA.forEach((b, i) => {
   const cl = br.querySelector(".cluster");
   b.topics.forEach(t => {
     const card = document.createElement("article");
-    card.className = "card" + (t.ext ? " ext" : "");
+    card.className = "card" + (t.ext ? " ext" : ""); t.el = card; t.cat = t.cat||b.cat||"it";
     card.innerHTML = `<div class="head"><h4>${t.t}</h4>${t.ap?`<span class="ap" title="laut Moodle prüfungsrelevant">${t.ap}</span>`:""}
       <div class="setall" title="Ganze Karte setzen">
         <button style="--bc:var(--g)" data-s="1" aria-label="Alle grün"></button>
@@ -417,9 +430,9 @@ function setBar(bar, c){ const n = c[0]+c[1]+c[2]+c[3]; const sp = bar.querySele
 
 function refresh(){
   save();
-  const c = counts(all), n = all.length, done = n - c[0];
+  const vis = all.filter(inCat), c = counts(vis), n = vis.length || 1, done = vis.length - c[0];
   setBar($("#totbar"), c);
-  $("#totnums").innerHTML = `<span><i class="led s1"></i><b>${c[1]}</b></span><span><i class="led s2"></i><b>${c[2]}</b></span><span><i class="led s3"></i><b>${c[3]}</b></span><span><i class="led"></i><b>${c[0]}</b> offen</span><span>· ${n} Themen</span>`;
+  $("#totnums").innerHTML = `<span><i class="led s1"></i><b>${c[1]}</b></span><span><i class="led s2"></i><b>${c[2]}</b></span><span><i class="led s3"></i><b>${c[3]}</b></span><span><i class="led"></i><b>${c[0]}</b> offen</span><span>· ${vis.length} Themen${cat!=="all" ? " ("+CATNAME[cat]+")" : ""}</span>`;
   $("#pct").textContent = Math.round(done/n*100)+"%";
   // Ring im Zentrum
   const R=50, C=2*Math.PI*R; let off=0; let svg=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="12"/>`;
@@ -427,13 +440,29 @@ function refresh(){
     if(len>0) svg += `<circle cx="60" cy="60" r="${R}" fill="none" stroke="${col}" stroke-width="12" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}"/>`; off += len; });
   $("#ring").innerHTML = svg;
   DATA.forEach(b => {
-    const mine = all.filter(a => a.br===b), cc = counts(mine);
+    const mine = all.filter(a => a.br===b && inCat(a)), cc = counts(mine);
     setBar(b.el.querySelector(".node .bar"), cc);
     b.el.querySelector(".cnt").textContent = `${mine.length-cc[0]}/${mine.length} bewertet`;
     b.el.querySelector(".red").textContent = cc[3] ? `${cc[3]}× rot` : "";
   });
-  applyFocus(); renderList();
+  applyCat(); applyFocus(); renderList();
 }
+
+/* ═════════ Bereichsfilter ═════════ */
+let cat = "all";
+const CATNAME = {it:"IT", wk:"WK", bwl:"BWL", ab:"Allgemein"};
+const inCat = a => cat === "all" || a.cat === cat;
+function applyCat(){
+  DATA.forEach(b => {
+    let any = false;
+    b.topics.forEach(t => { const on = cat === "all" || t.cat === cat; t.el.classList.toggle("catoff", !on); any ||= on; });
+    b.el.classList.toggle("catoff", !any);
+  });
+  document.querySelectorAll("#wires [data-b]").forEach(w => w.style.opacity = DATA.find(b => b.id === w.dataset.b).el.classList.contains("catoff") ? .12 : "");
+}
+document.querySelectorAll("#cat button").forEach(btn => btn.addEventListener("click", () => {
+  cat = btn.dataset.c; document.querySelectorAll("#cat button").forEach(x => x.setAttribute("aria-pressed", x===btn)); refresh();
+}));
 
 /* ═════════ Fokus & Suche ═════════ */
 let focus = "all";
@@ -442,6 +471,7 @@ function applyFocus(){
   all.forEach(a => {
     const s = store.ratings[a.key]||0;
     const okF = focus==="all" || (focus==="r" && s===3) || (focus==="ry" && (s===2||s===3)) || (focus==="open" && s===0);
+    if(!inCat(a)){ a.el.classList.remove("dim","hit"); return; }
     const hit = q && (a.text.toLowerCase().includes(q) || a.tp.t.toLowerCase().includes(q));
     a.el.classList.toggle("dim", !okF || (q && !hit));
     a.el.classList.toggle("hit", !!hit);
@@ -463,7 +493,7 @@ function listHTML(){
     h += `<h3><i class="led s${s}"></i>${label}</h3>`;
     let any = false;
     DATA.forEach(b => {
-      const items = all.filter(a => a.br===b && (store.ratings[a.key]||0)===s);
+      const items = all.filter(a => a.br===b && inCat(a) && (store.ratings[a.key]||0)===s);
       if(!items.length) return; any = true;
       h += `<div class="grp"><b>${b.label||b.id.replace("LF","LF ")} · ${b.title} <small>(${b.src})</small></b><ul>${items.map(a => `<li>${a.text} <small style="color:var(--ink-3)">– ${a.tp.t}</small></li>`).join("")}</ul></div>`;
     });
@@ -472,7 +502,7 @@ function listHTML(){
   return h;
 }
 function renderList(){
-  const c = counts(all);
+  const c = counts(all.filter(inCat));
   $("#openlist").textContent = `Lernliste (${c[2]+c[3]})`;
   $("#ll").innerHTML = listHTML();
 }
@@ -508,8 +538,8 @@ function drawWires(){
       ex = ncx; ey = up ? n.y + n.h : n.y;
       const my = (sy + ey)/2; c1 = `${sx},${my}`; c2 = `${ex},${my}`;
     }
-    d += `<path d="M${sx},${sy} C${c1} ${c2} ${ex},${ey}" stroke="${col}" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".9"/>`;
-    d += `<circle cx="${ex}" cy="${ey}" r="5" fill="${col}"/>`;
+    d += `<g data-b="${b.id}"><path d="M${sx},${sy} C${c1} ${c2} ${ex},${ey}" stroke="${col}" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".9"/>`;
+    d += `<circle cx="${ex}" cy="${ey}" r="5" fill="${col}"/></g>`;
     // Klammer: Knoten → Themenkarten
     const up = row === 1;
     const ny = up ? n.y : n.y + n.h;                  // Knotenkante zur Karte hin
@@ -518,7 +548,7 @@ function drawWires(){
     d += `<path d="M${ncx},${ny} L${ncx},${by}" stroke="${col}" stroke-width="2" fill="none"/>`;
     d += `<path d="M${cl.x + 6},${by + dir*8} Q${cl.x + 6},${by} ${cl.x + 14},${by} L${cl.x + cl.w - 14},${by} Q${cl.x + cl.w - 6},${by} ${cl.x + cl.w - 6},${by + dir*8}" stroke="${col}" stroke-width="2" fill="none" opacity=".7"/>`;
   });
-  svg.innerHTML = d;
+  svg.innerHTML = d; if(typeof applyCat === "function") applyCat();
 }
 
 /* ═════════ Zoom & Verschieben ═════════ */
