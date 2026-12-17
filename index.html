@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lernstand-Mindmap · Fachinformatiker Systemintegration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f3efe6; --paper-2:#ebe5d8; --ink:#1b2438; --ink-2:#4b5468; --ink-3:#8a8f9a; --line:#d8d1c2;
+  --g:#1e9a54; --y:#e3a008; --r:#d4473f; --off:#c6c0b2;
+  --g-bg:#e3f3e8; --y-bg:#fcf1d6; --r-bg:#fbe3e0;
+  --lj1:#2f5596; --lj2:#7b4a8e; --lj3:#9a5b22; --gen:#46525e;
+  --display:"Bricolage Grotesque", "Segoe UI", sans-serif;
+  --sans:"IBM Plex Sans", "Segoe UI", sans-serif;
+  --mono:"IBM Plex Mono", Consolas, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family:var(--sans); color:var(--ink); background:var(--paper);
+  background-image:radial-gradient(circle at 1px 1px, rgba(27,36,56,.13) 1px, transparent 0);
+  background-size:22px 22px; display:flex; flex-direction:column; overflow:hidden;
+}
+button,input{font:inherit;color:inherit}
+
+/* ───────── Kopfleiste ───────── */
+header{
+  flex:none; display:flex; flex-wrap:wrap; align-items:center; gap:14px 22px;
+  padding:14px 22px; background:rgba(243,239,230,.92); backdrop-filter:blur(6px);
+  border-bottom:1.5px solid var(--ink); position:relative; z-index:5;
+}
+.brand h1{font-family:var(--display); font-weight:800; font-size:23px; letter-spacing:-.02em; margin:0; line-height:1}
+.brand p{margin:3px 0 0; font-family:var(--mono); font-size:11.5px; color:var(--ink-2); letter-spacing:.02em}
+.brand input{border:none; border-bottom:1px dashed var(--ink-3); background:transparent; font-family:var(--mono); font-size:11.5px; width:150px; padding:0 2px; color:var(--ink)}
+.brand input:focus{outline:none; border-bottom-color:var(--ink)}
+.stats{display:flex; flex-direction:column; gap:5px; min-width:250px}
+.stats .bar{height:10px; border-radius:6px; overflow:hidden; display:flex; background:var(--off); box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.bar span{display:block; height:100%; transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.bar .g{background:var(--g)} .bar .y{background:var(--y)} .bar .r{background:var(--r)}
+.stats .nums{display:flex; gap:12px; font-family:var(--mono); font-size:11.5px; color:var(--ink-2)}
+.nums b{font-weight:600; color:var(--ink)}
+.led{display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--off); vertical-align:middle; margin-right:4px; box-shadow:inset 0 -1px 1px rgba(0,0,0,.18)}
+.led.s1{background:var(--g); box-shadow:0 0 6px rgba(30,154,84,.55), inset 0 -1px 1px rgba(0,0,0,.2)}
+.led.s2{background:var(--y); box-shadow:0 0 6px rgba(227,160,8,.6), inset 0 -1px 1px rgba(0,0,0,.2)}
+.led.s3{background:var(--r); box-shadow:0 0 6px rgba(212,71,63,.55), inset 0 -1px 1px rgba(0,0,0,.2)}
+.tools{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-left:auto}
+.seg{display:inline-flex; border:1.5px solid var(--ink); border-radius:8px; overflow:hidden}
+.seg button{border:none; background:transparent; padding:5px 10px; font-size:12.5px; cursor:pointer; border-right:1px solid var(--line)}
+.seg button:last-child{border-right:none}
+.seg button[aria-pressed="true"]{background:var(--ink); color:var(--paper)}
+.btn{border:1.5px solid var(--ink); background:transparent; border-radius:8px; padding:5px 11px; font-size:12.5px; cursor:pointer; white-space:nowrap}
+.btn:hover,.seg button:hover:not([aria-pressed="true"]){background:var(--paper-2)}
+.btn.solid{background:var(--ink); color:var(--paper)}
+.btn.solid:hover{background:#2c3856}
+.search{border:1.5px solid var(--ink); border-radius:8px; padding:5px 10px; font-size:12.5px; width:150px; background:transparent}
+.search:focus{outline:none; background:#fff}
+
+@media (max-width:1100px){ .legend em{display:none} header{gap:10px 16px; padding:10px 14px} }
+.legend{flex-basis:100%; display:flex; flex-wrap:wrap; gap:6px 18px; font-size:12px; color:var(--ink-2)}
+.legend em{font-style:normal; font-family:var(--mono); font-size:11px; color:var(--ink-3)}
+.legend .ext{display:inline-block; width:18px; height:10px; border:1.5px dashed var(--ink-3); border-radius:3px; vertical-align:middle; margin-right:4px}
+
+/* ───────── Karte ───────── */
+#viewport{flex:1; overflow:auto; position:relative; cursor:grab}
+#viewport.dragging{cursor:grabbing; user-select:none}
+#map{position:relative; display:grid; grid-template-columns:repeat(5, auto); justify-items:center; gap:70px 70px; padding:60px 70px 80px; width:max-content; transform-origin:0 0}
+#wires{position:absolute; left:0; top:0; pointer-events:none; overflow:visible}
+#map > .root{grid-row:2; grid-column:3; align-self:center}
+
+.root{
+  width:230px; padding:26px 22px 22px; border-radius:22px; background:var(--ink); color:var(--paper); text-align:center;
+  box-shadow:0 18px 40px -18px rgba(27,36,56,.65), 0 0 0 6px var(--paper), 0 0 0 7.5px var(--ink);
+  position:relative; z-index:2;
+}
+.root .k{font-family:var(--mono); font-size:11px; letter-spacing:.14em; opacity:.7}
+.root h2{font-family:var(--display); font-weight:800; font-size:30px; line-height:1; margin:8px 0 6px; letter-spacing:-.02em}
+.root .sub{font-size:13px; opacity:.85; line-height:1.35}
+.root .ring{margin:16px auto 0; width:118px; height:118px; position:relative}
+.root .ring svg{width:100%; height:100%; transform:rotate(-90deg)}
+.root .ring .pct{position:absolute; inset:0; display:grid; place-content:center; font-family:var(--mono)}
+.root .ring .pct b{font-size:24px; font-weight:600}
+.root .ring .pct small{font-size:10px; opacity:.7; letter-spacing:.06em}
+
+.branch{display:flex; flex-direction:column; align-items:center; gap:30px; position:relative}
+.branch.top{flex-direction:column-reverse; align-self:end}
+.branch.mid{align-self:center}
+.branch.bot{align-self:start}
+.node{
+  width:250px; flex:none; background:#fffdf8; border:2px solid var(--c); border-radius:14px; padding:12px 13px 11px;
+  box-shadow:4px 4px 0 var(--c); position:relative; z-index:2;
+}
+.node .lf{font-family:var(--mono); font-weight:600; font-size:12px; color:var(--c); display:flex; justify-content:space-between; align-items:center}
+.node .lf span{font-weight:500; font-size:10.5px; padding:1px 6px; border-radius:5px; background:var(--c); color:#fff}
+.node h3{font-family:var(--display); font-weight:700; font-size:15.5px; line-height:1.15; margin:6px 0 8px; letter-spacing:-.01em}
+.node .bar{height:7px; border-radius:4px; overflow:hidden; display:flex; background:var(--off)}
+.node .meta{display:flex; justify-content:space-between; margin-top:6px; font-family:var(--mono); font-size:10.5px; color:var(--ink-2)}
+.node .src{margin-top:7px; padding-top:6px; border-top:1px dashed var(--line); font-family:var(--mono); font-size:10px; color:var(--ink-3); line-height:1.35}
+
+.cluster{column-count:2; column-gap:12px; width:calc(2*272px + 12px); padding:2px 0}
+.cluster.one{column-count:1; width:272px}
+.cluster.three{column-count:3; width:calc(3*272px + 24px)}
+.card{
+  break-inside:avoid; display:inline-block; width:272px; margin:0 0 12px; background:rgba(255,253,248,.94);
+  border:1.5px solid var(--line); border-top:3px solid var(--c); border-radius:10px; padding:9px 10px 10px;
+  box-shadow:0 6px 16px -12px rgba(27,36,56,.45); transition:border-color .2s, box-shadow .2s;
+}
+.card:hover{box-shadow:0 10px 24px -14px rgba(27,36,56,.6)}
+.card.ext{border-style:dashed; border-top-style:dashed; background:rgba(255,253,248,.6)}
+.card .head{display:flex; align-items:center; gap:6px; margin-bottom:7px}
+.card .head h4{margin:0; font-size:13px; font-weight:600; line-height:1.2; flex:1}
+.ap{font-family:var(--mono); font-size:9.5px; font-weight:600; padding:1px 5px; border:1px solid var(--ink-2); color:var(--ink-2); border-radius:4px; white-space:nowrap}
+.setall{display:flex; gap:3px; opacity:.35; transition:opacity .15s}
+.card:hover .setall,.setall:focus-within{opacity:1}
+.setall button{width:13px; height:13px; border-radius:50%; border:none; padding:0; cursor:pointer; background:var(--bc)}
+.setall button:hover{transform:scale(1.2)}
+.card .note{font-family:var(--mono); font-size:9.5px; color:var(--ink-3); margin:-3px 0 7px}
+.chips{display:flex; flex-wrap:wrap; gap:5px}
+.chip{
+  display:inline-flex; align-items:center; gap:2px; font-size:12px; line-height:1.25; text-align:left;
+  padding:3px 8px 3px 6px; border-radius:999px; border:1px solid var(--line); background:#fff; cursor:pointer;
+  transition:background .15s, border-color .15s, opacity .2s, transform .1s;
+}
+.chip:hover{border-color:var(--ink-2)}
+.chip:active{transform:scale(.96)}
+.chip:focus-visible{outline:2px solid var(--ink); outline-offset:1px}
+.chip .led{flex:none; width:8px; height:8px}
+.chip.s1{background:var(--g-bg); border-color:#a9d9bb}
+.chip.s2{background:var(--y-bg); border-color:#efd081}
+.chip.s3{background:var(--r-bg); border-color:#eeb0aa}
+.chip.pop .led{animation:pop .35s ease}
+@keyframes pop{50%{transform:scale(1.7)}}
+.chip.dim{opacity:.18}
+.chip.hit{outline:2px solid var(--ink); outline-offset:1px}
+
+/* Einblend-Animation */
+.branch{animation:rise .6s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i) * 45ms)}
+@keyframes rise{from{opacity:0; transform:translateY(14px)}}
+
+/* ───────── Lernliste ───────── */
+#drawer{
+  position:fixed; top:0; right:0; bottom:0; width:390px; max-width:92vw; background:var(--paper); border-left:1.5px solid var(--ink);
+  transform:translateX(102%); transition:transform .3s cubic-bezier(.2,.8,.2,1); z-index:20; display:flex; flex-direction:column;
+  box-shadow:-20px 0 40px -30px rgba(0,0,0,.5);
+}
+#drawer.open{transform:none}
+#drawer .dh{padding:16px 18px 12px; border-bottom:1px solid var(--line); display:flex; align-items:flex-start; gap:10px}
+#drawer .dh h2{font-family:var(--display); font-size:20px; margin:0; flex:1}
+#drawer .dh p{margin:3px 0 0; font-size:12px; color:var(--ink-2)}
+#drawer .db{overflow:auto; padding:6px 18px 30px}
+.ll h3{font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; margin:16px 0 6px; color:var(--ink-2)}
+.ll h3 .led{margin-right:6px}
+.ll .grp{margin:0 0 10px}
+.ll .grp b{display:block; font-size:12.5px; margin-bottom:3px}
+.ll .grp b small{font-family:var(--mono); font-weight:400; font-size:10.5px; color:var(--ink-3)}
+.ll ul{margin:0; padding-left:16px; font-size:13px; line-height:1.45}
+.ll .empty{font-size:13px; color:var(--ink-3)}
+
+.hint{position:fixed; left:50%; bottom:18px; transform:translateX(-50%); background:var(--ink); color:var(--paper); font-size:12.5px; padding:8px 14px; border-radius:10px; z-index:30; opacity:0; transition:opacity .3s; pointer-events:none}
+.hint.show{opacity:.95}
+
+/* ───────── Druck ───────── */
+#printlist{display:none}
+@media print{
+  @page{size:A3 landscape; margin:9mm}
+  body{display:block; overflow:visible; height:auto; background:#fff}
+  header .tools, header .legend button, #drawer, .hint, .setall{display:none !important}
+  header{border-bottom:1.5px solid #000; padding:0 0 8px; background:#fff}
+  #viewport{overflow:visible; height:auto}
+  #map{transform:none !important; zoom:var(--print-zoom,.62); padding:30px 20px}
+  .branch{animation:none}
+  .chip.dim{opacity:1}
+  *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+  #printlist{display:block; break-before:page; columns:3; column-gap:28px; padding-top:6px}
+  #printlist h2{column-span:all; font-family:var(--display); margin:0 0 6px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Lernstand-Mindmap</h1>
+    <p>Fachinformatiker Systemintegration · 3. Lehrjahr · Stand: Dezember 2026 · <input id="who" placeholder="Name eintragen" aria-label="Name"></p>
+  </div>
+  <div class="stats" aria-live="polite">
+    <div class="bar" id="totbar"><span class="g"></span><span class="y"></span><span class="r"></span></div>
+    <div class="nums" id="totnums"></div>
+  </div>
+  <div class="tools">
+    <div class="seg" id="focus" role="group" aria-label="Fokus">
+      <button data-f="all" aria-pressed="true">Alle</button>
+      <button data-f="r">Rot</button>
+      <button data-f="ry">Rot + Gelb</button>
+      <button data-f="open">Offen</button>
+    </div>
+    <input class="search" id="q" type="search" placeholder="Thema suchen …" aria-label="Thema suchen">
+    <div class="seg" role="group" aria-label="Zoom">
+      <button id="zout" title="Verkleinern">−</button>
+      <button id="zfit" title="Ganze Karte einpassen">Einpassen</button>
+      <button id="zin" title="Vergrößern">+</button>
+    </div>
+    <button class="btn solid" id="openlist">Lernliste</button>
+    <button class="btn" id="print">Drucken / PDF</button>
+    <button class="btn" id="export" title="Bewertung als Datei sichern">Sichern</button>
+    <button class="btn" id="import" title="Gesicherte Bewertung laden">Laden</button>
+    <button class="btn" id="reset">Zurücksetzen</button>
+    <input type="file" id="file" accept="application/json" hidden>
+  </div>
+  <div class="legend">
+    <span><i class="led s1"></i><b>Grün</b> – sitzt sicher</span>
+    <span><i class="led s2"></i><b>Gelb</b> – unsicher, nochmal anschauen</span>
+    <span><i class="led s3"></i><b>Rot</b> – kann ich nicht, dringend wiederholen</span>
+    <span><i class="led"></i>noch nicht bewertet</span>
+    <span><i class="ext"></i>nicht im Moodle – aus dem Rahmenlehrplan ergänzt</span>
+    <em>Thema anklicken: offen → grün → gelb → rot · Tasten 1/2/3/0 · Punkte oben rechts an einer Karte setzen alle Themen der Karte</em>
+  </div>
+</header>
+
+<div id="viewport">
+  <div id="map">
+    <svg id="wires"></svg>
+    <div class="root" id="root">
+      <div class="k">AUSBILDUNG · FISI</div>
+      <h2>Was ich kann</h2>
+      <div class="sub">Lernfelder 1–12b<br>+ Wirtschaft &amp; Allgemeinbildung</div>
+      <div class="ring">
+        <svg viewBox="0 0 120 120" id="ring"></svg>
+        <div class="pct"><b id="pct">0%</b><small>BEWERTET</small></div>
+      </div>
+    </div>
+  </div>
+  <div id="printlist"></div>
+</div>
+
+<aside id="drawer" aria-label="Lernliste">
+  <div class="dh">
+    <div><h2>Lernliste für die Ferien</h2><p>Alles, was rot oder gelb ist – nach Lernfeld sortiert.</p></div>
+    <button class="btn" id="closelist">Schließen</button>
+  </div>
+  <div class="db ll" id="ll"></div>
+</aside>
+<div class="hint" id="hint"></div>
+
+<script>
+/* ═════════ Inhalte ═════════
+   Quelle: Moodle-Kurse der Berufsschule (25/26 + 26/27) inkl. PDFs,
+   Stoffverteilungsplan und BWL-Themenübersicht AP1.
+   ext:true = nicht im Moodle vorhanden, aus dem KMK-Rahmenlehrplan ergänzt. */
+const DATA = [
+ {id:"LF1", lj:1, title:"Das Unternehmen und die eigene Rolle im Betrieb beschreiben", src:"BWL", topics:[
+  {t:"Unternehmen & Markt", ap:"AP1", items:["Zielsystem eines Unternehmens","Marktstruktur · Angebot & Nachfrage","Marktformen (Polypol, Oligopol, Monopol)","Börsenpreisbildung","Wertschöpfungskette"]},
+  {t:"Organisation & eigene Rolle", ap:"AP1", items:["Organigramm / Aufbauorganisation","Rechtsformen vergleichen","Gewinnverteilung (z. B. GmbH)","Handlungs- & Entscheidungsspielraum","Fort- & Weiterbildung","Präsentation des Ausbildungsbetriebs"]}
+ ]},
+ {id:"LF2", lj:1, title:"Arbeitsplätze nach Kundenwunsch ausstatten", src:"BWL (+ Rahmenlehrplan)", topics:[
+  {t:"Beschaffung & Angebot", ap:"AP1", items:["Angebotsvergleich quantitativ","Angebotsvergleich qualitativ (Nutzwertanalyse)","Handelskalkulation","Zuschlagskalkulation","Angebot erstellen","Beschaffungsprozess organisieren","Warenannahme durchführen"]},
+  {t:"Hardware & Arbeitsplatz", ap:"AP1", ext:true, items:["Hardwarekomponenten (CPU, RAM, Speicher …)","Schnittstellen & Peripherie","Ergonomie am Bildschirmarbeitsplatz","Energieeffizienz & Nachhaltigkeit","Softwarelizenzen"]}
+ ]},
+ {id:"LF3", lj:1, title:"Clients in Netzwerke einbinden", src:"nicht im Moodle – Rahmenlehrplan", topics:[
+  {t:"Netzwerk-Grundlagen", ap:"AP1", ext:true, items:["Topologien & Netzwerkkomponenten","OSI- & TCP/IP-Modell","IPv4-Adressen & Subnetzmaske","IPv6-Grundlagen","Verkabelung & Ethernet-Standards","WLAN-Grundlagen","Client einrichten (IP, Gateway, DNS, DHCP)"]}
+ ]},
+ {id:"LF4", lj:1, title:"Schutzbedarfsanalyse im eigenen Arbeitsbereich durchführen", src:"Wiederholung in LF11b", topics:[
+  {t:"Informationssicherheit", ap:"AP1", items:["Schutzziele (Vertraulichkeit, Integrität, Verfügbarkeit)","BSI IT-Grundschutz","Schutzbedarfsfeststellung (normal / hoch / sehr hoch)","Gefährdungen & Maßnahmen","Datenschutz (DSGVO, TOM)"]}
+ ]},
+ {id:"LF5", lj:1, title:"Software zur Verwaltung von Daten anpassen", src:"Moodle-Kurs LF5 / LF8", topics:[
+  {t:"Planung", ap:"AP1/2", items:["Daten · Information · Wissen","Lastenheft","Vorgehensmodelle","Terminplanung & Gantt-Diagramm"]},
+  {t:"Datenformate", ap:"AP1/2", items:["CSV","XML (wohlgeformt vs. gültig)","JSON"]},
+  {t:"Datenbank & SQL (lesend)", ap:"AP1/2", items:["Datenbankmodell anpassen","SELECT · WHERE · LIKE","JOIN","Datumsfunktionen","Aggregatfunktionen (COUNT, SUM …)","GROUP BY & HAVING","Sortierung / Spaltenalias"]},
+  {t:"Programmieren in Java", ap:"AP1/2", items:["Klassen, Objekte & Klassendiagramm","Datentypen & Konsolen-Ein-/Ausgabe","Methoden, Parameter & Rückgabewerte","Fehler bei falschem Datentyp abfangen","if / else & switch","Struktogramme","GUI (WindowBuilder)","Konstruktor","Arrays & for-Schleife","while / do-while","Dateien lesen & schreiben","Strings verarbeiten & Escaping","Objekt-Arrays","Algorithmen entwerfen"]},
+  {t:"Testen & Dokumentieren", ap:"AP1/2", items:["Testarten","Black-Box-Test & Testfälle","Software dokumentieren"]}
+ ]},
+ {id:"LF6", lj:2, title:"Serviceanfragen bearbeiten", src:"Moodle-Kurs LF6", topics:[
+  {t:"IT-Service & SLA", items:["Service Level Agreement – Servicemerkmale","SLAs vergleichen & prüfen","Ticketsystem"]},
+  {t:"Prozesse visualisieren", items:["eEPK","Netzplan"]},
+  {t:"Servicequalität & Kommunikation", items:["Kommunikation im Kundensupport","Konflikte im Servicegespräch / Deeskalation","Servicequalität analysieren","Kundenanfragen (Englisch)"]},
+  {t:"Netzwerkmanagement", items:["SNMP","Syslog","NTP"]},
+  {t:"Cloud", items:["Cloud Computing (IaaS · PaaS · SaaS)","Cloud-Infrastruktur"]}
+ ]},
+ {id:"LF7", lj:3, title:"Cyber-physische Systeme ergänzen", src:"Moodle-Kurs LBT (3. LJ)", topics:[
+  {t:"Grundlagen", items:["Industrielle Revolutionen / Industrie 4.0","Aufbau & Merkmale von CPS","Chancen & Risiken von CPS"]},
+  {t:"Sensoren & Aktoren", items:["Sensoren vs. Aktoren","Datenblätter lesen","Ultraschallsensor (HC-SR04)","Bewegungsmelder (HC-SR501)","Temperatur- & Feuchtigkeitssensor","Servomotor (MG90S)","RFID (RC522)"]},
+  {t:"Raspberry Pi", items:["Raspberry Pi & GPIO","Java auf dem Pi (Pi4J)","LED ansteuern","Taster auslesen"]}
+ ]},
+ {id:"LF8", lj:2, title:"Daten systemübergreifend bereitstellen", src:"Moodle-Kurs LF5 / LF8", topics:[
+  {t:"Analyse & Datenintegration", ap:"AP1/2", items:["Kundenauftrag analysieren","Heterogene Datenquellen & Arten von Heterogenität","Konzepte der Datenintegration","Schema Mapping","Datenmigration / Import"]},
+  {t:"Datenmodellierung", ap:"AP1/2", items:["ERM","Relationenmodell","ERM vs. Klassendiagramm","Anomalien & Normalisierung (bis 3NF)"]},
+  {t:"SQL vertieft", ap:"AP1/2", items:["DB-Struktur erzeugen (CREATE, Schlüssel)","Referentielle Integrität","Geschachtelte Abfragen","INSERT · UPDATE · DELETE","Transaktionen","Sichten (Views)","Benutzer & Rechte (GRANT / REVOKE)","Indizes / DB-Tuning"]},
+  {t:"Anwendung & Betrieb", ap:"AP2", items:["SQL aus Java (JDBC, DB-Treiber)","Webanwendung mit DB (HTML, CSS, PHP)","SQL-Injection","Backup & Restore (mysqldump, HeidiSQL)","Anleitung für Benutzer schreiben"]},
+  {t:"Datenbank-Konzepte", ap:"AP2", items:["Relational vs. NoSQL","Verteilte Datenbanken","Dokumentenorientierte DB (MongoDB)","Relationale Daten als JSON / XML"]}
+ ]},
+ {id:"LF9", lj:2, title:"Netzwerke und Dienste bereitstellen", src:"Moodle-Kurs LF9 · Wdh. im 3. LJ", topics:[
+  {t:"Gerätekonfiguration", items:["Switch-Grundkonfiguration (Cisco IOS)","Remote-Zugriff (SSH / Telnet)","Serielle Konsole"]},
+  {t:"OSI-Schicht 2", items:["VLAN","MAC-Adresstabellen","Ethernet-Frame vs. IP-Paket"]},
+  {t:"OSI-Schicht 3", items:["IPv4-Subnetting","VLSM","IPv6-Adressierung & Subnetting","Adressauflösung (ARP / NDP)","Statisches Routing IPv4 / IPv6","Inter-VLAN-Routing","Migration IPv4 → IPv6"]},
+  {t:"OSI-Schicht 4", items:["TCP vs. UDP","Ports & 3-Way-Handshake","Firewall-Grundlagen","NAT / PAT"]},
+  {t:"Anwendungsschicht & Dienste", items:["Protokollabläufe (HTTP, DNS, E-Mail)","DHCPv4 & DHCP-Relay","SLAAC & DHCPv6","Internetanschluss / WAN"]}
+ ]},
+ {id:"LF10b", lj:3, title:"Serverdienste bereitstellen und Administrationsaufgaben automatisieren", src:"Moodle-Kurse LF9–11b & LBT", topics:[
+  {t:"Betriebssysteme & Virtualisierung", items:["Schichtenmodell eines Betriebssystems","Virtualisierung & Hypervisor (VirtualBox)"]},
+  {t:"Linux", items:["Bash-Grundlagen","Linux-Dateisystem","Benutzer, Gruppen & Rechte","Befehle Windows vs. Linux"]},
+  {t:"Shell-Skripting", items:["Kommandozeilen-Interfaces","Variablen, Ein- & Ausgabe","Kontrollstrukturen","Funktionen","Automatisierung mit Cronjobs & Logs"]},
+  {t:"Serverdienste", items:["Serverdienste einrichten & konfigurieren"]}
+ ]},
+ {id:"LF11b", lj:3, title:"Betrieb und Sicherheit vernetzter Systeme gewährleisten", src:"Moodle-Kurse LF9–11b & LBT", topics:[
+  {t:"Gefährdungslage", items:["IT-Gefährdungen & rechtliche Situation","Aktuelles Lagebild (BSI)","Fallbeispiel Cyberangriff Berlin","Angriffe nach OSI-Schichten","Schutzbedarfsanalyse (Wiederholung)"]},
+  {t:"Kryptografie", items:["Symmetrisch · asymmetrisch · hybrid","Hashwerte & digitale Signatur","Zertifikate & PKI","SSL / TLS"]},
+  {t:"Schutzmaßnahmen", items:["Zugangskontrolle (Bad-USB, nmap, Passwort-Cracking)","802.1X / RADIUS (LAN & WLAN)","MITM & ARP-Spoofing","DNS-Spoofing & DNSSEC","DHCP-Sicherheit (Snooping)","Standard- & Extended-ACLs","DMZ (ein- & zweistufig)","Proxy","IDS / IPS","VPN"]},
+  {t:"Verfügbarkeit", items:["Hierarchisches Netzwerkdesign","Spanning Tree (STP)","First-Hop-Redundanz (HSRP)","Link Aggregation (EtherChannel)","OSPF","SDN & SD-WAN"]}
+ ]},
+ {id:"LF12b", lj:3, title:"Kundenspezifische Systemintegration durchführen", src:"Moodle-Kurs LBT (3. LJ)", topics:[
+  {t:"Projektmanagement", ap:"AP2", items:["Projektmerkmale & -phasen","Wasserfallmodell","V-Modell","Scrum","Kanban","Gantt-Diagramm","Geschäftsprozesse mit eEPK"]}
+ ]},
+ {id:"WiSo", lj:0, label:"WK · BWL", title:"Wirtschaft & Recht", src:"Wirtschaftskompetenz I/II · BWL", topics:[
+  {t:"WK I – Ausbildung & Arbeit", ap:"AP2", items:["Duale Ausbildung","Ausbildungsvertrag (Vorschriften, Konflikte, Ende)","Arbeitsschutz","Arbeitsvertrag (Anbahnung & Inhalte)","Rechte & Pflichten im Arbeitsverhältnis","Kündigung & Kündigungsschutz","Arbeitszeugnis","Betriebsrat & Mitbestimmung","Tarifvertrag & Arbeitskampf","Sozialversicherung & ihre Grenzen","Lohnabrechnung","Einkommensteuer"]},
+  {t:"WK II – Recht & Geld", ap:"AP1/2", items:["Zustandekommen von Rechtsgeschäften","Rechts- & Geschäftsfähigkeit","Nichtige & anfechtbare Rechtsgeschäfte","Rechte & Pflichten beim Kaufvertrag","Eigentum vs. Besitz","Schlechtleistung (Mängel)","Zahlungsverzug","Verjährung","Verbraucherberatung","Fernabsatz & AGB","Girokonto & Zahlungsverkehr","Geldanlage","Verbraucherkredit & Überschuldung"]},
+  {t:"BWL – Kosten & Wirtschaftlichkeit", ap:"AP2", items:["Bilanz, GuV & Kennzahlen","Ressourcen- & Kostenplan","Kalkulation & BAB (Zuschlagssätze)","Fixe / variable Kosten & Break-even-Point","Deckungsbeitrag & Zusatzauftrag","Preis- & Sortimentsgestaltung","Kreditarten","Prozesskostenrechnung"]}
+ ]},
+ {id:"AB", lj:0, label:"GK · D", title:"Allgemeinbildung", src:"Gemeinschaftskunde · Deutsch", topics:[
+  {t:"Gemeinschaftskunde", items:["EU – Einigung & Erweiterung","EU-Institutionen & Parlament","Demokratie in der EU","Globalisierung – Chancen & Grenzen","Cyberangriffe als globale Bedrohung","Vereinte Nationen & Blauhelme","NATO-Erweiterung"]},
+  {t:"Deutsch", items:["Literarische Texte erschließen","Sachtextanalyse","Schreibaufgaben strukturieren"]}
+ ]}
+];
+
+/* ═════════ Zustand ═════════ */
+const KEY = "fisi-lernstand-mindmap-v1";
+const COLORS = {1:"var(--lj1)",2:"var(--lj2)",3:"var(--lj3)",0:"var(--gen)"};
+const LJTXT = {1:"1. LJ",2:"2. LJ",3:"3. LJ"};
+let store = {ratings:{}, who:""};
+try{ store = Object.assign(store, JSON.parse(localStorage.getItem(KEY)||"{}")); }catch(e){}
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} };
+const slug = s => s.toLowerCase().replace(/[^a-z0-9äöüß]+/g,"-").replace(/^-|-$/g,"");
+const all = [];              // {key, text, br, tp, el}
+DATA.forEach(b => b.topics.forEach(t => t.items.forEach(text => {
+  all.push({key:`${b.id}/${slug(t.t)}/${slug(text)}`, text, br:b, tp:t});
+})));
+
+/* ═════════ Aufbau ═════════ */
+const $ = s => document.querySelector(s);
+const map = $("#map"), vp = $("#viewport");
+const branchEls = [];
+
+DATA.forEach((b, i) => {
+  const br = document.createElement("section");
+  br.className = "branch"; br.style.setProperty("--c", COLORS[b.lj]); br.style.setProperty("--i", i);
+  const label = b.label || b.id.replace("LF","LF ");
+  br.innerHTML = `
+    <div class="node">
+      <div class="lf">${label}${b.lj ? `<span>${LJTXT[b.lj]}</span>` : ""}</div>
+      <h3>${b.title}</h3>
+      <div class="bar"><span class="g"></span><span class="y"></span><span class="r"></span></div>
+      <div class="meta"><span class="cnt"></span><span class="red"></span></div>
+      <div class="src">Quelle: ${b.src}</div>
+    </div>
+    <div class="cluster ${b.topics.length===1?"one":b.topics.length>=3?"three":""}"></div>`;
+  const cl = br.querySelector(".cluster");
+  b.topics.forEach(t => {
+    const card = document.createElement("article");
+    card.className = "card" + (t.ext ? " ext" : "");
+    card.innerHTML = `<div class="head"><h4>${t.t}</h4>${t.ap?`<span class="ap" title="laut Moodle prüfungsrelevant">${t.ap}</span>`:""}
+      <div class="setall" title="Ganze Karte setzen">
+        <button style="--bc:var(--g)" data-s="1" aria-label="Alle grün"></button>
+        <button style="--bc:var(--y)" data-s="2" aria-label="Alle gelb"></button>
+        <button style="--bc:var(--r)" data-s="3" aria-label="Alle rot"></button>
+        <button style="--bc:var(--off)" data-s="0" aria-label="Alle zurücksetzen"></button>
+      </div></div>
+      ${t.ext ? `<div class="note">nicht im Moodle · aus Rahmenlehrplan ergänzt</div>` : ""}
+      <div class="chips"></div>`;
+    const chips = card.querySelector(".chips");
+    const mine = all.filter(a => a.br===b && a.tp===t);
+    mine.forEach(a => {
+      const c = document.createElement("button");
+      c.className = "chip"; c.type = "button";
+      c.innerHTML = `<i class="led"></i>${a.text}`;
+      c.title = "Klicken: offen → grün → gelb → rot";
+      c.addEventListener("click", () => { if(!moved) setState(a, ((store.ratings[a.key]||0)+1)%4, true); });
+      c.addEventListener("keydown", e => { if("0123".includes(e.key)){ setState(a, +e.key, true); e.preventDefault(); } });
+      a.el = c; chips.appendChild(c);
+    });
+    card.querySelectorAll(".setall button").forEach(btn => btn.addEventListener("click", () => {
+      mine.forEach(a => setState(a, +btn.dataset.s, false)); refresh();
+    }));
+    cl.appendChild(card);
+  });
+  b.el = br; branchEls.push(br);
+});
+
+/* Äste rund um das Zentrum anordnen: 5 Spalten × 3 Reihen, Mitte = Zentrum.
+   Lesereihenfolge zeilenweise: LF1–LF5 oben, LF6 LF7 | Zentrum | LF8 LF9, unten LF10b … Allgemeinbildung */
+const SLOTS = [[1,1],[1,2],[1,3],[1,4],[1,5],[2,1],[2,2],[2,4],[2,5],[3,1],[3,2],[3,3],[3,4],[3,5]];
+function place(){
+  branchEls.forEach((el, i) => {
+    const [r, c] = SLOTS[i];
+    el.style.gridRow = r; el.style.gridColumn = c;
+    el.classList.add(r===1 ? "top" : r===2 ? (c===1||c===5 ? "bot" : "mid") : "bot");
+    el.dataset.row = r; el.dataset.col = c;
+    map.appendChild(el);
+  });
+}
+
+/* ═════════ Bewertung ═════════ */
+function setState(a, s, animate){
+  if(s) store.ratings[a.key] = s; else delete store.ratings[a.key];
+  paintChip(a);
+  if(animate){ a.el.classList.remove("pop"); void a.el.offsetWidth; a.el.classList.add("pop"); refresh(); }
+}
+function paintChip(a){
+  const s = store.ratings[a.key]||0;
+  a.el.className = "chip s"+s + (a.el.classList.contains("pop")?" pop":"");
+  a.el.querySelector(".led").className = "led s"+s;
+  a.el.setAttribute("aria-label", `${a.text}: ${["offen","grün","gelb","rot"][s]}`);
+}
+function counts(list){ const c=[0,0,0,0]; list.forEach(a => c[store.ratings[a.key]||0]++); return c; }
+function setBar(bar, c){ const n = c[0]+c[1]+c[2]+c[3]; const sp = bar.querySelectorAll("span");
+  [1,2,3].forEach((s,i) => sp[i].style.width = (n? c[s]/n*100 : 0)+"%"); }
+
+function refresh(){
+  save();
+  const c = counts(all), n = all.length, done = n - c[0];
+  setBar($("#totbar"), c);
+  $("#totnums").innerHTML = `<span><i class="led s1"></i><b>${c[1]}</b></span><span><i class="led s2"></i><b>${c[2]}</b></span><span><i class="led s3"></i><b>${c[3]}</b></span><span><i class="led"></i><b>${c[0]}</b> offen</span><span>· ${n} Themen</span>`;
+  $("#pct").textContent = Math.round(done/n*100)+"%";
+  // Ring im Zentrum
+  const R=50, C=2*Math.PI*R; let off=0; let svg=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="12"/>`;
+  [[1,"#2fbf6c"],[2,"#f2b21c"],[3,"#e5584f"]].forEach(([s,col]) => { const len = c[s]/n*C;
+    if(len>0) svg += `<circle cx="60" cy="60" r="${R}" fill="none" stroke="${col}" stroke-width="12" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}"/>`; off += len; });
+  $("#ring").innerHTML = svg;
+  DATA.forEach(b => {
+    const mine = all.filter(a => a.br===b), cc = counts(mine);
+    setBar(b.el.querySelector(".node .bar"), cc);
+    b.el.querySelector(".cnt").textContent = `${mine.length-cc[0]}/${mine.length} bewertet`;
+    b.el.querySelector(".red").textContent = cc[3] ? `${cc[3]}× rot` : "";
+  });
+  applyFocus(); renderList();
+}
+
+/* ═════════ Fokus & Suche ═════════ */
+let focus = "all";
+function applyFocus(){
+  const q = $("#q").value.trim().toLowerCase();
+  all.forEach(a => {
+    const s = store.ratings[a.key]||0;
+    const okF = focus==="all" || (focus==="r" && s===3) || (focus==="ry" && (s===2||s===3)) || (focus==="open" && s===0);
+    const hit = q && (a.text.toLowerCase().includes(q) || a.tp.t.toLowerCase().includes(q));
+    a.el.classList.toggle("dim", !okF || (q && !hit));
+    a.el.classList.toggle("hit", !!hit);
+  });
+}
+document.querySelectorAll("#focus button").forEach(b => b.addEventListener("click", () => {
+  focus = b.dataset.f; document.querySelectorAll("#focus button").forEach(x => x.setAttribute("aria-pressed", x===b)); applyFocus();
+}));
+$("#q").addEventListener("input", () => {
+  applyFocus();
+  const first = all.find(a => a.el.classList.contains("hit"));
+  if(first) first.el.scrollIntoView({block:"center", inline:"center", behavior:"smooth"});
+});
+
+/* ═════════ Lernliste ═════════ */
+function listHTML(){
+  let h = "";
+  [[3,"Rot – dringend wiederholen"],[2,"Gelb – nochmal anschauen"]].forEach(([s,label]) => {
+    h += `<h3><i class="led s${s}"></i>${label}</h3>`;
+    let any = false;
+    DATA.forEach(b => {
+      const items = all.filter(a => a.br===b && (store.ratings[a.key]||0)===s);
+      if(!items.length) return; any = true;
+      h += `<div class="grp"><b>${b.label||b.id.replace("LF","LF ")} · ${b.title} <small>(${b.src})</small></b><ul>${items.map(a => `<li>${a.text} <small style="color:var(--ink-3)">– ${a.tp.t}</small></li>`).join("")}</ul></div>`;
+    });
+    if(!any) h += `<p class="empty">Noch nichts ${s===3?"rot":"gelb"} markiert.</p>`;
+  });
+  return h;
+}
+function renderList(){
+  const c = counts(all);
+  $("#openlist").textContent = `Lernliste (${c[2]+c[3]})`;
+  $("#ll").innerHTML = listHTML();
+}
+$("#openlist").onclick = () => $("#drawer").classList.add("open");
+$("#closelist").onclick = () => $("#drawer").classList.remove("open");
+
+/* ═════════ Verbindungslinien ═════════ */
+function rel(el){ let x=0,y=0,e=el; while(e && e!==map){ x+=e.offsetLeft; y+=e.offsetTop; e=e.offsetParent; } return {x,y,w:el.offsetWidth,h:el.offsetHeight}; }
+function drawWires(){
+  const svg = $("#wires"); svg.setAttribute("width", map.scrollWidth); svg.setAttribute("height", map.scrollHeight);
+  const r = rel($("#root")); const rcx = r.x + r.w/2, rcy = r.y + r.h/2;
+  let d = "";
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  DATA.forEach(b => {
+    const row = +b.el.dataset.row, colN = +b.el.dataset.col;
+    const n = rel(b.el.querySelector(".node")), cl = rel(b.el.querySelector(".cluster"));
+    const col = getComputedStyle(b.el).getPropertyValue("--c").trim();
+    const ncx = n.x + n.w/2, ncy = n.y + n.h/2;
+    let sx, sy, ex, ey, c1, c2;
+    if(row === 2 && (colN === 1 || colN === 5)){   // äußere Äste: Bogen durch die Lücke über der Reihe
+      const left = colN < 3, gapY = n.y - 36;
+      sx = left ? r.x : r.x + r.w; sy = r.y + 34;
+      ex = ncx; ey = n.y;
+      c1 = `${sx + (left?-1:1)*80},${gapY - 30}`; c2 = `${ex},${gapY - 30}`;
+    } else if(row === 2){                // innere Äste links / rechts vom Zentrum
+      const left = colN < 3;
+      sx = left ? r.x : r.x + r.w; sy = clamp(ncy, r.y + 40, r.y + r.h - 40);
+      ex = left ? n.x + n.w : n.x; ey = ncy;
+      const mx = (sx + ex)/2; c1 = `${mx},${sy}`; c2 = `${mx},${ey}`;
+    } else {                             // oben / unten
+      const up = row === 1;
+      sx = clamp(rcx + (ncx - rcx) * .12, r.x + 30, r.x + r.w - 30); sy = up ? r.y : r.y + r.h;
+      ex = ncx; ey = up ? n.y + n.h : n.y;
+      const my = (sy + ey)/2; c1 = `${sx},${my}`; c2 = `${ex},${my}`;
+    }
+    d += `<path d="M${sx},${sy} C${c1} ${c2} ${ex},${ey}" stroke="${col}" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".9"/>`;
+    d += `<circle cx="${ex}" cy="${ey}" r="5" fill="${col}"/>`;
+    // Klammer: Knoten → Themenkarten
+    const up = row === 1;
+    const ny = up ? n.y : n.y + n.h;                  // Knotenkante zur Karte hin
+    const by = up ? cl.y + cl.h + 12 : cl.y - 12;     // Klammerlinie
+    const dir = up ? -1 : 1;
+    d += `<path d="M${ncx},${ny} L${ncx},${by}" stroke="${col}" stroke-width="2" fill="none"/>`;
+    d += `<path d="M${cl.x + 6},${by + dir*8} Q${cl.x + 6},${by} ${cl.x + 14},${by} L${cl.x + cl.w - 14},${by} Q${cl.x + cl.w - 6},${by} ${cl.x + cl.w - 6},${by + dir*8}" stroke="${col}" stroke-width="2" fill="none" opacity=".7"/>`;
+  });
+  svg.innerHTML = d;
+}
+
+/* ═════════ Zoom & Verschieben ═════════ */
+let zoom = 1;
+function setZoom(z, cx, cy){
+  const old = zoom; zoom = Math.max(.25, Math.min(1.6, z));
+  cx ??= vp.clientWidth/2; cy ??= vp.clientHeight/2;
+  const px = (vp.scrollLeft + cx)/old, py = (vp.scrollTop + cy)/old;
+  map.style.transform = `scale(${zoom})`;
+  map.style.marginRight = `${map.offsetWidth*(zoom-1)}px`; map.style.marginBottom = `${map.offsetHeight*(zoom-1)}px`;
+  vp.scrollLeft = px*zoom - cx; vp.scrollTop = py*zoom - cy;
+}
+function fit(){
+  const z = Math.min(vp.clientWidth / map.offsetWidth, vp.clientHeight / map.offsetHeight);
+  setZoom(Math.max(.25, Math.min(1, z))); vp.scrollLeft = (map.offsetWidth*zoom - vp.clientWidth)/2; vp.scrollTop = 0;
+}
+$("#zin").onclick = () => setZoom(zoom*1.2);
+$("#zout").onclick = () => setZoom(zoom/1.2);
+$("#zfit").onclick = fit;
+vp.addEventListener("wheel", e => { if(e.ctrlKey){ e.preventDefault(); const b = vp.getBoundingClientRect(); setZoom(zoom*(e.deltaY<0?1.1:1/1.1), e.clientX-b.left, e.clientY-b.top); } }, {passive:false});
+let drag=null, moved=false;
+vp.addEventListener("pointerdown", e => { if(e.button!==0 || e.target.closest("input")) return; drag={x:e.clientX,y:e.clientY,l:vp.scrollLeft,t:vp.scrollTop}; moved=false; });
+window.addEventListener("pointermove", e => { if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+  if(!moved && Math.hypot(dx,dy)>5){ moved=true; vp.classList.add("dragging"); }
+  if(moved){ vp.scrollLeft=drag.l-dx; vp.scrollTop=drag.t-dy; } });
+window.addEventListener("pointerup", () => { drag=null; vp.classList.remove("dragging"); setTimeout(()=>moved=false,0); });
+
+/* ═════════ Sichern / Laden / Drucken ═════════ */
+const hint = msg => { const h=$("#hint"); h.textContent=msg; h.classList.add("show"); clearTimeout(h._t); h._t=setTimeout(()=>h.classList.remove("show"),2200); };
+$("#who").value = store.who||"";
+$("#who").addEventListener("input", e => { store.who = e.target.value; save(); });
+$("#export").onclick = () => {
+  const blob = new Blob([JSON.stringify({version:1, saved:new Date().toISOString(), ...store}, null, 2)], {type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = `lernstand-mindmap-${new Date().toISOString().slice(0,10)}.json`; a.click(); URL.revokeObjectURL(a.href);
+  hint("Bewertung als Datei gesichert");
+};
+$("#import").onclick = () => $("#file").click();
+$("#file").onchange = async e => {
+  const f = e.target.files[0]; if(!f) return;
+  try{ const j = JSON.parse(await f.text()); store.ratings = j.ratings||{}; store.who = j.who||store.who; $("#who").value = store.who||"";
+    all.forEach(paintChip); refresh(); hint("Bewertung geladen"); }
+  catch(err){ hint("Datei konnte nicht gelesen werden"); }
+  e.target.value = "";
+};
+$("#reset").onclick = () => { if(confirm("Alle Ampel-Bewertungen löschen?")){ store.ratings = {}; all.forEach(paintChip); refresh(); hint("Zurückgesetzt"); } };
+$("#print").onclick = () => window.print();
+window.addEventListener("beforeprint", () => {
+  map.style.setProperty("--print-zoom", Math.min(1, 1500 / map.offsetWidth).toFixed(3));
+  $("#printlist").innerHTML = `<h2>Lernliste${store.who?" – "+store.who:""}</h2>` + listHTML();
+});
+
+/* ═════════ Start ═════════ */
+all.forEach(paintChip);
+place();
+function layout(){ drawWires(); }
+layout(); refresh();
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { layout(); fit(); });
+window.addEventListener("resize", () => { clearTimeout(window._rz); window._rz = setTimeout(drawWires, 150); });
+</script>
+</body>
+</html>
